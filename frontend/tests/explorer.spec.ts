@@ -61,8 +61,22 @@ test("real dataset: browse, filter, compare, export and methodology", async ({
   await page.screenshot({
     path: `../docs/comparison-${info.project.name}.png`,
   });
+  if (info.project.name === "desktop") {
+    await page.screenshot({
+      path: "../docs/screenshots/comparison.png",
+    });
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: `../docs/explorer-${info.project.name}.png` });
+  if (info.project.name === "desktop") {
+    await page.screenshot({
+      path: "../docs/screenshots/overview.png",
+    });
+  } else if (info.project.name === "mobile") {
+    await page.screenshot({
+      path: "../docs/screenshots/mobile-view.png",
+    });
+  }
   const width = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     viewport: innerWidth,
