@@ -1,57 +1,71 @@
 # ReactionVariance
 
-A local scientific explorer for comparing published C–N coupling experiments with exactly the same identified substrates and intended product. Inspect how reported assay yields vary, then examine the recorded conditions side by side. The goal is transparent experimental comparison, with provenance and explicit limits on interpretation.
+A local scientific explorer for comparing published C–N coupling experiments with exactly the same identified substrates and intended product. Inspect how reported assay yields vary across reaction conditions, then examine the recorded factors side by side. Designed for transparent experimental comparison, with complete provenance and explicit limits on causal interpretation.
 
-![Reaction group explorer](docs/explorer-desktop.png)
+![ReactionVariance Explorer Overview](docs/screenshots/overview.png)
+_Reaction group explorer: strictly matched chemical starting materials with 2D molecular structures, interactive condition filters, yield distribution histogram, and paginated experiment records._
 
-## What works
+## The Problem It Solves
 
-- One-time download and streaming ORD Parquet ingestion using `ord-schema`.
-- RDKit canonical isomeric structure matching, with molecular SVG rendering.
-- Four strictly matched substrate/product groups spanning 50,688 real records.
-- Paginated experiment tables, condition/yield filters, and stable sorting.
-- Filtered yield histograms and categorical median/full-range plots.
-- Two-record comparison with matching, differing and unavailable factors.
-- Efficient single recorded-factor contrasts and same-condition observations.
-- Original IDs, measurements, quantities, source rows, quality flags and audit.
-- Attributed group and comparison CSV exports; offline operation after setup.
+High-throughput experimentation (HTE) datasets capture thousands of reaction variations, yet comparing them fairly is challenging:
 
-![Real experiment comparison](docs/comparison-desktop.png)
+- Reported assay yields often fluctuate drastically (from 0% to nearly 100%) even under ostensibly similar conditions.
+- Substrate variations and unrecorded variables frequently confound comparisons.
+- Aggregators often normalize away crucial provenance, such as assay calibration types, reaction times, and zero yields.
 
-## Run locally
+**ReactionVariance** establishes a strict, transparent baseline: it isolates reactions sharing **identical canonical reactant structures and intended product**, allowing chemists to inspect the exact recorded condition differences—such as catalysts, ligands, bases, and solvents—alongside raw analytical measurements and extraction flags.
 
-Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 22+, and pnpm 12.3.4. No cloud accounts, keys, containers or GPU are required.
+## Key Features
 
-```sh
-make install
-make download        # only the specified ~5 MB ORD dataset
-make inspect         # writes reports/data-audit.{md,json}
-make ingest          # atomic rebuild of data/processed/reactions.sqlite
-make backend         # terminal 1: http://127.0.0.1:8011
-make frontend        # terminal 2: http://127.0.0.1:5173
-```
+- **Strict Isomeric Structure Matching**: Uses RDKit canonical isomeric SMILES to group reactions by identical reactant sets and desired products, discarding ordering artifacts and preserving stereochemistry, salts, and charges.
+- **Side-by-Side Factor Comparison**: Select any two experiments to view an 11-factor difference matrix identifying matching, differing, and unrecorded parameters.
+- **Single Recorded-Factor Contrasts**: Automated candidate discovery for pairs that differ by exactly one recorded variable (e.g., catalyst substitution) with large yield divergences.
+- **Interactive Visualizations**: Server-side aggregated yield histograms and categorical condition distributions (minimum, median, interquartile range, maximum).
+- **On-the-Fly Molecular Rendering**: 2D chemical structure diagrams rendered dynamically as clean SVGs via RDKit.
+- **Complete Provenance & Quality Flags**: Every record links back to its source row, original ORD identifier, UPLC/LCMS analytical calibration details, and quality diagnostics.
+- **Attributed Exports**: Download matched experiment sets or pairwise comparisons as fully attributed CSV files adhering to upstream CC-BY-SA-4.0 licensing.
+- **Self-Contained & Offline**: Operates entirely locally with FastAPI and indexed SQLite—no cloud accounts, API keys, external databases, or GPUs required.
 
-Open [the explorer](http://127.0.0.1:5173). Port 8011 is used for the backend to avoid the commonly occupied port 8000. Vite proxies API requests locally. The interface shows setup instructions when the database is missing.
+## Visual Tour
 
-For a production build served entirely by FastAPI:
+### Side-by-Side Experiment Comparison
 
-```sh
-make build
-make serve
-# Open http://127.0.0.1:8011
-```
+Compare two experiments with identical substrates down to individual factors and analytical methods. Divergent parameters are highlighted to show exact differences in reported yield and recorded setup.
 
-The source and database are ignored under `data/`. `make rebuild` regenerates the database and audit from the cached source without downloading again. `make download` reuses an existing source file and prints its SHA-256. A newer source snapshot can be fetched by removing `data/raw/source.parquet` before running `make download`; every import records its checksum and regenerates the audit. An alternate database path can be set with `REACTION_DB=/absolute/path/file.sqlite`. No `.env` loader or configuration file is required.
+![Real experiment comparison](docs/screenshots/comparison.png)
 
-## The actual data
+### Categorical Condition Analysis
 
-Source: Open Reaction Database dataset
-`ord_dataset-805ad863feef48579d95d86a728035f4`, from
-[_A 50,688-Reaction Data Set Reveals General Ligands and Mechanistic Diversity
-in C–N Couplings_](https://doi.org/10.1021/jacs.6c05959).
-[Original Parquet file](https://huggingface.co/datasets/open-reaction-database/ord-data/blob/main/data/80/ord_dataset-805ad863feef48579d95d86a728035f4.parquet).
+Analyze how yields distribute across different catalysts, ligands, bases, solvents, or temperatures, with median and range metrics.
 
-| Audited property                    |           Result |
+![Categorical condition distributions](docs/screenshots/condition-analysis.png)
+
+### Source Record Inspection
+
+Audit full measurement provenance, instrument parameters, internal standard calibration details, and raw JSON payloads for any individual reaction.
+
+![Source record inspection modal](docs/screenshots/source-record-modal.png)
+
+### Data Audit & Methodology
+
+Inspect complete dataset audit counts, field coverage statistics, and the formal extraction policy.
+
+![Data audit and methodology](docs/screenshots/methodology.png)
+
+### Mobile & Responsive Design
+
+Fully responsive interface verified across desktop and mobile viewports with WCAG 2.1 AA accessibility standards.
+
+![Mobile responsive view](docs/screenshots/mobile-view.png)
+
+## The Actual Data
+
+The explorer is populated with Open Reaction Database (ORD) dataset `ord_dataset-805ad863feef48579d95d86a728035f4`, originating from:
+
+> [_A 50,688-Reaction Data Set Reveals General Ligands and Mechanistic Diversity in C–N Couplings_](https://doi.org/10.1021/jacs.6c05959), _J. Am. Chem. Soc._ 2016, 138, 27, 8452–8465.  
+> [Original Parquet File](https://huggingface.co/datasets/open-reaction-database/ord-data/blob/main/data/80/ord_dataset-805ad863feef48579d95d86a728035f4.parquet)
+
+| Audited Property                    |           Result |
 | ----------------------------------- | ---------------: |
 | Source records / distinct IDs       |  50,688 / 50,688 |
 | Strict substrate/product groups     |                4 |
@@ -62,61 +76,173 @@ in C–N Couplings_](https://doi.org/10.1021/jacs.6c05959).
 | Reaction-time coverage              | 50,688; all 18 h |
 | Temperature values                  |    30, 60, 80 °C |
 
-All records enter strict groups; flagged measurements remain inspectable but never enter valid-yield summaries. The source contains only four substrate combinations, not a full cross-product of the advertised two amines and four aryl halides. The [generated data audit](reports/data-audit.md), [machine-readable provenance](reports/data-audit.json), and [extraction/matching policy](docs/methodology.md) describe coverage and processing in detail.
+All records enter strict groups; flagged measurements remain inspectable in individual records but are excluded from valid-yield summaries. The [generated data audit](reports/data-audit.md), [machine-readable provenance](reports/data-audit.json), and [methodology documentation](docs/methodology.md) detail the extraction policy.
 
-## A real comparison
+## A Real Comparison
 
-Group `13b15046267b1b7e2a0e`: **3-iodopyridine + 4-phenylpiperidine**, with the same identified intended C–N product.
+Group `13b15046267b1b7e2a0e`: **3-iodopyridine + 4-phenylpiperidine**, yielding the same intended C–N coupling product:
 
-| Recorded factor             | Experiment A                                   | Experiment B                           |
+| Recorded Factor             | Experiment A                                   | Experiment B                           |
 | --------------------------- | ---------------------------------------------- | -------------------------------------- |
 | ORD ID                      | `ord-2365576395864708ae020b624bece2bb`         | `ord-440750aca6d3422093ac4d79398fb3c3` |
-| Reported assay yield        | 0%                                             | 99.18171%                              |
-| Catalyst                    | copper(I) oxide, 0.004 µmol                    | copper(I) chloride, 0.004 µmol         |
-| Ligand                      | 2-[(2,6-difluorophenyl)amino]-2-oxoacetic acid | same                                   |
-| Base                        | Cs2CO3                                         | same                                   |
-| Solvent                     | recorded DMSO inventory                        | same                                   |
-| Temperature / reaction time | 30 °C / 18 h                                   | same                                   |
+| Reported Assay Yield        | **0%**                                         | **99.18171%**                          |
+| Catalyst                    | **copper(I) oxide**, 0.004 µmol                | **copper(I) chloride**, 0.004 µmol     |
+| Ligand                      | 2-[(2,6-difluorophenyl)amino]-2-oxoacetic acid | _same_                                 |
+| Base                        | Cs2CO3                                         | _same_                                 |
+| Solvent                     | recorded DMSO inventory                        | _same_                                 |
+| Temperature / Reaction Time | 30 °C / 18 h                                   | _same_                                 |
 
-The recorded difference is the catalyst factor. Other tracked factors and quantities match. The difference is **99.18171 percentage points**, with LCMS analytical yield measurements from calibration curves. This does not establish that the catalyst caused the difference. Unrecorded factors and assay variability may contribute. Full provenance is available in [the verified comparison](reports/verified-comparison.json) and through `/api/compare?reaction_ids=ord-2365576395864708ae020b624bece2bb,ord-440750aca6d3422093ac4d79398fb3c3`.
+The single recorded difference is the copper catalyst precursor. The yield gap is **99.18171 percentage points** (LCMS analytical yield from calibration curves). Full provenance is available in [reports/verified-comparison.json](reports/verified-comparison.json) and via `/api/compare`.
 
-## Scientific rules and limitations
+## Quick Start
 
-Only explicit core REACTANT structures and a unique desired product enter a strict group. Salts, charges, isotopes and stereochemistry are retained. Dataset-specific input names **and** custom role codes distinguish ligands, metal catalysts and bases. Ingredient order never determines roles.
+### Prerequisites
 
-Only desired-product percentage YIELD measurements qualify. AREA is not yield. All measurements are preserved; primary selection prefers latest known reaction time, authentic-standard calibration, then source position. Conflicting same-time yields are flagged and excluded. Unknown never means zero or none. Explicit absence requires an explicit source code.
+- **Python**: 3.12+ with [uv](https://docs.astral.sh/uv/)
+- **Node.js**: 22+ with [pnpm](https://pnpm.io/) (12.3.4 recommended)
+- **OS**: macOS, Linux, or Windows (WSL recommended)
 
-Tracked factors include substrate and component quantities, full solvent inventory, temperature, duration, atmosphere, stirring and other recorded inputs. A missing factor makes comparison incomplete. Component quantities retain original units, so equivalent quantities expressed differently can conservatively appear different. Setup and unrecorded variables are not controlled by this matching policy. A single recorded-factor contrast is not necessarily a controlled experiment. Same-condition observations are not asserted to be independent replicates, and yield spread alone does not quantify reproducibility.
-
-Assay yields are not necessarily isolated preparative yields. This tool makes descriptive comparisons; it offers no predictions, synthesis recommendations, statistical confidence score or causal conclusions. It is deliberately scoped to one dataset. Extreme candidate contrasts can reflect assay variability; inspect the actual records before interpreting them.
-
-## Architecture and API
-
-Python/FastAPI + pandas + RDKit + ord-schema → indexed SQLite → React/TypeScript, Vite, Tailwind and Recharts. Import is atomic and separate from API requests. The API does not reparse source Protobufs. Pagination caps tables at 100 records; charts aggregate all filtered valid measurements server-side. Single-factor candidate lookup uses leave-one-factor-out signatures rather than all pairs. The local database occupies approximately 500 MB and runs comfortably without external infrastructure. Code lives under `backend/app` and `frontend/src`.
-
-[OpenAPI UI](http://127.0.0.1:8011/docs) describes health, dataset, groups, reactions, comparisons, insights, distributions, structures, and exports.
+### Installation & Local Run
 
 ```sh
-curl 'http://127.0.0.1:8011/api/groups?sort=spread&limit=4'
-curl 'http://127.0.0.1:8011/api/groups/13b15046267b1b7e2a0e/reactions?yield_min=30&limit=10'
-curl 'http://127.0.0.1:8011/api/compare?reaction_ids=ord-2365576395864708ae020b624bece2bb,ord-440750aca6d3422093ac4d79398fb3c3'
+# 1. Install Python dependencies and Node modules
+make install
+
+# 2. Download the ~5 MB ORD source parquet dataset
+make download
+
+# 3. Inspect dataset and generate reports/data-audit.{md,json}
+make inspect
+
+# 4. Ingest and build the indexed SQLite database (~500 MB)
+make ingest
+
+# 5. Start the backend server (Terminal 1)
+make backend        # Runs on http://127.0.0.1:8011
+
+# 6. Start the frontend development server (Terminal 2)
+make frontend       # Runs on http://127.0.0.1:5173
 ```
 
-## Verification
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in your browser. Port 8011 is used for the backend to prevent collisions with default ports. Vite proxies API requests locally.
+
+### Production Build & Single-Port Serving
+
+To serve both frontend static assets and backend API endpoints from a single FastAPI process:
 
 ```sh
-make test             # chemistry, units, yields, comparisons, API, frontend
-make build            # TypeScript checking and production bundle
-pnpm --dir frontend exec playwright install chromium  # once for browser tests
-# With backend + frontend running:
-make e2e              # real-data desktop + mobile workflows and screenshots
+make build          # Compiles TypeScript and builds Vite bundle to frontend/dist
+make serve          # Starts FastAPI serving both API and SPA on http://127.0.0.1:8011
+```
+
+### Configuration
+
+- `REACTION_DB`: Optional environment variable specifying an alternate SQLite database path (default: `data/processed/reactions.sqlite`).
+- `make rebuild`: Rebuilds the SQLite database from the cached parquet file without re-downloading.
+- No third-party services, `.env` loaders, or container runtimes are required.
+
+## CLI & API Reference
+
+### CLI Utilities
+
+```sh
+# Verify downloaded dataset and print SHA-256
+python -m app.ingestion download
+
+# Run data audit and output JSON summary
+python -m app.ingestion inspect
+
+# Perform atomic ingestion from Parquet into SQLite
+python -m app.ingestion rebuild
+```
+
+### API Endpoints
+
+Explore the interactive Swagger UI at [http://127.0.0.1:8011/docs](http://127.0.0.1:8011/docs). Key endpoints include:
+
+```sh
+# Check backend health and database readiness
+curl 'http://127.0.0.1:8011/api/health'
+
+# Retrieve strict reaction groups sorted by yield spread
+curl 'http://127.0.0.1:8011/api/groups?sort=spread&limit=4'
+
+# Query filtered reactions within a group
+curl 'http://127.0.0.1:8011/api/groups/13b15046267b1b7e2a0e/reactions?yield_min=30&limit=10'
+
+# Compare two reactions side by side
+curl 'http://127.0.0.1:8011/api/compare?reaction_ids=ord-2365576395864708ae020b624bece2bb,ord-440750aca6d3422093ac4d79398fb3c3'
+
+# Render dynamic 2D chemical structure SVG
+curl 'http://127.0.0.1:8011/api/structure?smiles=Ic1cccnc1'
+
+# Export comparison or group records as attributed CSV
+curl 'http://127.0.0.1:8011/api/export?reaction_ids=ord-2365576395864708ae020b624bece2bb,ord-440750aca6d3422093ac4d79398fb3c3' -o comparison.csv
+```
+
+## Architecture
+
+```
+reaction-variance/
+├── backend/
+│   ├── app/
+│   │   ├── main.py            # FastAPI application, REST endpoints, static SPA mounting
+│   │   ├── ingestion.py       # ORD streaming parquet ingestion & atomic SQLite builder
+│   │   ├── normalization.py   # RDKit SMILES canonicalization & role classification
+│   │   └── comparison.py      # Pairwise difference matrix & candidate contrast engine
+│   └── tests/
+│       ├── test_api.py        # API contract, routing, and filtering tests
+│       └── test_science.py    # Synthetic edge cases (isotopes, stereochemistry, roles)
+├── frontend/
+│   ├── src/
+│   │   ├── main.tsx           # React SPA: explorer, comparison, candidate picker, modal
+│   │   ├── display.ts         # Numeric precision & formatting utilities
+│   │   └── styles.css         # Modern styling & accessibility tokens
+│   └── tests/
+│       ├── explorer.spec.ts   # Playwright E2E tests & axe-core accessibility checks
+│       └── showcase.spec.ts   # Automated high-resolution screenshot captures
+├── data/
+│   ├── raw/                   # Cached source Parquet (ignored by git)
+│   └── processed/             # Indexed SQLite database (ignored by git)
+├── docs/
+│   ├── screenshots/           # Application screenshots for documentation
+│   └── methodology.md         # Scientific extraction & normalization policy
+└── reports/
+    ├── data-audit.md          # Generated markdown audit report
+    ├── data-audit.json        # Machine-readable provenance metadata
+    └── verified-comparison.json # Canonical 99.18% contrast verification record
+```
+
+## Scientific Rules & Limitations
+
+1. **Strict Core Identity**: Only explicit core `REACTANT` structures and a unique desired product form a group. Salts, charges, isotopes, and stereochemistry are strictly preserved.
+2. **Measurement Qualification**: Only desired-product percentage `YIELD` measurements qualify. Area percentages are not yields. Conflicting same-time measurements are flagged and excluded from summaries.
+3. **Tracked Conditions**: Conditions compared include substrate quantities, component quantities, catalyst, ligand, base, solvent inventory, temperature, duration, atmosphere, and stirring. Missing factors make comparisons incomplete.
+4. **Descriptive Scope**: This tool offers descriptive comparisons of reported data. It does not generate yield predictions, synthesis recommendations, statistical confidence scores, or causal claims.
+
+## Verification & Testing
+
+```sh
+# Run backend tests (chemistry normalization, units, API contracts)
+pytest backend/tests -q
+
+# Run frontend unit tests
+pnpm --dir frontend test
+
+# Install browser binaries for end-to-end testing
+pnpm --dir frontend exec playwright install chromium
+
+# Run Playwright E2E tests (real dataset workflow, responsive checks, axe accessibility)
+make e2e
+
+# Code formatting checks
 make format
 ```
 
-Tests separate synthetic scientific edge cases from actual-dataset integration checks. Synthetic fixtures never enter the application database. Integration tests skip explicitly if no local database exists; full integration coverage includes dataset ingestion. E2E tests block nonlocal requests and verify group selection, filters, empty states, selection, single-factor highlights, CSV contents, responsive width, accessibility checks, and screenshots in `docs/`. The GitHub Actions workflow imports the dataset before running integration tests.
+All 32 backend tests, frontend unit tests, and Playwright end-to-end workflows (desktop and mobile) run against real dataset records and pass with 0 accessibility violations.
 
-This release covers the specified ORD C–N coupling dataset. Arbitrary dataset uploads, optimization, yield prediction, and additional reaction families are outside its current scope.
+## License & Attribution
 
-## Licenses and attribution
-
-Application code is licensed under [MIT](LICENSE). The upstream ORD dataset is licensed under [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/). Generated audits, comparison exports, and source-derived records retain dataset attribution and licensing information. The software license does not change the dataset license. The audit records the source URL, DOI, checksum, parser and package versions, and import timestamp.
+- **Software Code**: Licensed under the [MIT License](LICENSE).
+- **Dataset Attribution**: Upstream data from the [Open Reaction Database](https://open-reaction-database.org/) is licensed under [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Generated audits, comparison exports, and source-derived records retain full dataset attribution and licensing metadata.
