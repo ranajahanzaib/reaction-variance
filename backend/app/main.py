@@ -148,7 +148,7 @@ def get_group(con, gid):
     return json.loads(row[0])
 
 
-@app.get("/api/health", response_model=Health)
+@app.api_route("/api/health", methods=["GET", "HEAD"], response_model=Health)
 def health():
     ready = Path(os.environ.get("REACTION_DB", str(DB))).exists()
     return {
@@ -468,6 +468,6 @@ DIST = ROOT / "frontend/dist"
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 
-    @app.get("/")
+    @app.api_route("/", methods=["GET", "HEAD"])
     def index():
         return FileResponse(DIST / "index.html")

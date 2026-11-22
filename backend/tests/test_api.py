@@ -12,6 +12,8 @@ client = TestClient(app)
 def test_not_imported(monkeypatch, tmp_path):
     monkeypatch.setenv("REACTION_DB", str(tmp_path / "absent.sqlite"))
     assert client.get("/api/health").json()["dataset_ready"] is False
+    assert client.head("/api/health").status_code == 200
+    assert client.head("/").status_code == 200
     assert client.get("/api/groups").status_code == 503
 
 
