@@ -241,8 +241,20 @@ make format
 
 All 32 backend tests, frontend unit tests, and Playwright end-to-end workflows (desktop and mobile) run against real dataset records and pass with 0 accessibility violations.
 
-## License & Attribution
+## Attribution
 
-- **Software Code**: Licensed under the [MIT License](LICENSE).
 - **Dataset Attribution**: Upstream data from the [Open Reaction Database](https://open-reaction-database.org/) is licensed under [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - Generated audits, comparison exports, and source-derived records retain full dataset attribution and licensing metadata.
+
+
+## License & Custom Work
+
+[![Hire me](https://img.shields.io/badge/Open%20to%20work-work%40withrana.com-brightgreen)](mailto:work@withrana.com) [![LinkedIn](https://img.shields.io/badge/LinkedIn-workwithrana-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/workwithrana)
+[![Upwork](https://img.shields.io/badge/Upwork-Hire%20Me-14A800?style=flat&logo=upwork&logoColor=white)](https://www.upwork.com/freelancers/~01bbcf6edb91a8df5f)
+[![Contra](https://img.shields.io/badge/Contra-Hire%20Me-000000?style=flat)](https://contra.com/ranajahanzaib/)
+
+**License:** MIT, see [LICENSE](LICENSE). Free for personal and commercial use.
+
+**Author:** Rana Jahanzaib
+
+**Need this built for your stack?** Email me what you're working on: work@withrana.com
