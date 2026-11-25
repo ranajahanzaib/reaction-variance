@@ -1,15 +1,17 @@
 cff-version: 1.2.0
-message: >-
-  Citation metadata for ReactionVariance. Dataset and source-study attribution
-  are documented in README.md.
-title: ReactionVariance
-abstract: >-
-  A local scientific application for comparing reported yields and recorded
-  experimental conditions across strictly matched published C–N coupling
-  reactions from the Open Reaction Database.
+message: "If you use ReactionVariance in research or teaching, please cite this software, and the JACS C-N coupling paper if referencing the dataset."
+title: "ReactionVariance"
+version: 0.1.0
 authors:
   - family-names: Rana
     given-names: Jahanzaib
-license: MIT
-type: software
+    orcid: "https://orcid.org/0009-0006-7085-0440"
 repository-code: "https://github.com/ranajahanzaib/reaction-variance"
+license: MIT
+abstract: "A local scientific explorer for comparing published C-N coupling experiments with exactly the same identified substrates and intended product. Inspect how reported assay yields vary across reaction conditions, then examine the recorded factors side by side."
+keywords:
+  - cheminformatics
+  - chemical-reactions
+  - high-throughput-experimentation
+  - open-reaction-database
+  - rdkit
